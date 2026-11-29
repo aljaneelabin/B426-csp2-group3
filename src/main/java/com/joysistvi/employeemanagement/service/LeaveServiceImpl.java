@@ -1,6 +1,8 @@
 package com.joysistvi.employeemanagement.service;
 
 import com.joysistvi.employeemanagement.model.Leave;
+import com.joysistvi.employeemanagement.repository.LeaveRepository;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,7 +11,7 @@ public class LeaveServiceImpl implements LeaveService {
 
     private final List<Leave> tempLeaveStore = new ArrayList<>();
 
-    public LeaveServiceImpl() {
+    public LeaveServiceImpl(LeaveRepository repository) {
     }
 
     @Override

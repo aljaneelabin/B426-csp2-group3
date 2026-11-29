@@ -26,6 +26,7 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
         this.dbConnection = dbConnection;
     }
 
+
     @Override
     public List<Employee> findAllActiveEmployees() {
         List<Employee> employees = new ArrayList<>();

@@ -1,6 +1,7 @@
 package com.joysistvi.employeemanagement.view;
 
 import com.joysistvi.employeemanagement.model.Employee;
+import com.joysistvi.employeemanagement.service.EmployeeService;
 
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -9,7 +10,13 @@ import java.util.Scanner;
 
 public class EmployeeView {
 
-    private final Scanner scanner = new Scanner(System.in);
+    private final EmployeeService employeeService;
+    private final Scanner scanner;
+
+    public EmployeeView(EmployeeService employeeService, Scanner scanner) {
+        this.employeeService = employeeService;
+        this.scanner = scanner;
+    }
 
     public void displayEmployeeMenu() {
         System.out.println("\n================ EMPLOYEE MANAGEMENT ================");

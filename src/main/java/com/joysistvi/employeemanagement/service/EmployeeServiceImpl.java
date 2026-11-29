@@ -1,15 +1,18 @@
 package com.joysistvi.employeemanagement.service;
 
 import com.joysistvi.employeemanagement.model.Employee;
+import com.joysistvi.employeemanagement.repository.EmployeeRepository;
 
 import java.util.List;
 
-public class EmployeeServiceImp implements EmployeeService {
+public class EmployeeServiceImpl implements EmployeeService {
 
+
+    public EmployeeServiceImpl(EmployeeRepository repository) {
+    }
 
     @Override
     public void addEmployee(Employee employee) {
-
     }
 
     @Override
