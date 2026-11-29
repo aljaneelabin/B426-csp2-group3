@@ -1,5 +1,6 @@
 package com.joysistvi.employeemanagement.repository;
 
+import com.joysistvi.employeemanagement.config.DbConnection;
 import com.joysistvi.employeemanagement.model.Attendance;
 import java.util.ArrayList;
 import java.util.List;
