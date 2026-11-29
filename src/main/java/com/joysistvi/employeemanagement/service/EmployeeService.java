@@ -15,4 +15,6 @@ public interface EmployeeService {
     void updateEmployee(Employee employee);
 
     void archiveEmployee(int employeeId);
+
+    List<Employee> searchEmployeesByName(String name);
 }

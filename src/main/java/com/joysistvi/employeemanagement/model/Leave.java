@@ -10,7 +10,6 @@ public class Leave {
     private LocalDate endDate;
     private String status;
     private String reason;
-
     private String employeeName;
     private int days;
     private String dateRequested;
@@ -51,26 +50,39 @@ public class Leave {
         this.reason = reason;
     }
 
-    
+    public int getLeaveId() { return leaveId; }
+    public void setLeaveId(int leaveId) { this.leaveId = leaveId; }
+
     public int getId() { return leaveId; }
-    
     public void setId(int id) { this.leaveId = id; }
 
     public int getEmployeeId() { return employeeId; }
-    
-    public String getLeaveType() { return leaveType; }
+    public void setEmployeeId(int employeeId) { this.employeeId = employeeId; }
 
+    public String getEmployeeName() { return employeeName; }
+    public void setEmployeeName(String employeeName) { this.employeeName = employeeName; }
+
+    public String getLeaveType() { return leaveType; }
     public void setLeaveType(String leaveType) { this.leaveType = leaveType; }
 
     public LocalDate getStartDate() { return startDate; }
-    
+    public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
+
     public LocalDate getEndDate() { return endDate; }
-    
-    public String getStatus() { return status; }
-    
-    public String getReason() { return reason; }
-  
+    public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
+
     public int getDays() { return days; }
-    
+    public void setDays(int days) { this.days = days; }
+
+    public String getReason() { return reason; }
+    public void setReason(String reason) { this.reason = reason; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    public String getDateRequested() { return dateRequested; }
+    public void setDateRequested(String dateRequested) { this.dateRequested = dateRequested; }
+
+    public boolean isArchived() { return archived; }
     public void setArchived(boolean archived) { this.archived = archived; }
 }

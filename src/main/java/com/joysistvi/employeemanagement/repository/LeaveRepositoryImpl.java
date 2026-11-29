@@ -4,7 +4,7 @@ import com.joysistvi.employeemanagement.config.DbConnection;
 import com.joysistvi.employeemanagement.model.Leave;
 
 import java.sql.Connection;
-import java.sql.Date; 
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -125,7 +125,7 @@ public class LeaveRepositoryImpl implements LeaveRepository {
     @Override
     public boolean updateLeave(Leave leave) {
         String query = "UPDATE leaves SET leave_type = ?, start_date = ?, end_date = ?, reason = ? " +
-                "WHERE leave_id = ? AND status = 'Pending'";
+                "WHERE leave_id = ? AND status = 'Pending' AND is_archived = 0";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement prep = conn.prepareStatement(query)) {
@@ -144,7 +144,7 @@ public class LeaveRepositoryImpl implements LeaveRepository {
 
     @Override
     public boolean approveLeave(Leave leave) {
-        String statusQuery = "UPDATE leaves SET status = 'Approved' WHERE leave_id = ? AND status = 'Pending'";
+        String statusQuery = "UPDATE leaves SET status = 'Approved' WHERE leave_id = ? AND status = 'Pending' AND is_archived = 0";
         String deductQuery = "UPDATE employees e JOIN leaves l ON l.employee_id = e.employee_id " +
                 "SET e.leave_credits = e.leave_credits - (DATEDIFF(l.end_date, l.start_date) + 1) " +
                 "WHERE l.leave_id = ? AND e.leave_credits >= DATEDIFF(l.end_date, l.start_date) + 1";
@@ -183,7 +183,7 @@ public class LeaveRepositoryImpl implements LeaveRepository {
 
     @Override
     public boolean rejectLeave(Leave leave) {
-        String query = "UPDATE leaves SET status = 'Rejected' WHERE leave_id = ? AND status = 'Pending'";
+        String query = "UPDATE leaves SET status = 'Rejected' WHERE leave_id = ? AND status = 'Pending' AND is_archived = 0";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement prep = conn.prepareStatement(query)) {
