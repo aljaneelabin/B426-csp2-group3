@@ -86,6 +86,7 @@ public class LeaveView {
         } catch (NumberFormatException e) {
             System.out.println("Invalid Employee ID.");
         }
+
     }
 
     private void handleReviewLeave(boolean approve) {

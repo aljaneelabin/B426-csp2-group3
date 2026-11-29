@@ -126,6 +126,7 @@ public class Employee {
         return employmentStatus;
     }
 
+
     public void setEmploymentStatus(String employmentStatus) {
         this.employmentStatus = employmentStatus;
     }

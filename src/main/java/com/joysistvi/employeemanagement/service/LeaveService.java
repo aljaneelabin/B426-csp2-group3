@@ -16,4 +16,5 @@ public interface LeaveService {
     String archiveLeave(int leaveId);
     List<Leave> getArchivedLeaves();
     String deleteArchivedLeave(int leaveId);
+
 }

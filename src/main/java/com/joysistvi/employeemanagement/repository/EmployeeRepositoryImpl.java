@@ -109,6 +109,7 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
             System.out.println("Repository Error (addEmployee): " + DbConnection.friendlyMessage(e));
             return false;
         }
+
     }
 
     @Override

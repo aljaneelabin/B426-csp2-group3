@@ -25,6 +25,7 @@ public class LeaveRepositoryImpl implements LeaveRepository {
         this.dbConnection = dbConnection;
     }
 
+
     @Override
     public List<Leave> findAllActiveLeaves() {
         List<Leave> leaves = new ArrayList<>();

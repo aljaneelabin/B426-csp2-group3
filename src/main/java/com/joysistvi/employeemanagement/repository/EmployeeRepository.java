@@ -13,4 +13,5 @@ public interface EmployeeRepository {
     boolean archiveEmployee(Employee employee);
     boolean deleteArchivedEmployee(Employee employee);
     List<Employee> searchEmployeesByName(String name);
+
 }
