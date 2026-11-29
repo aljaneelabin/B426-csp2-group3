@@ -66,7 +66,7 @@ public class Main {
         AttendanceView attendanceView = new AttendanceView(attendanceService, scanner);
 
         EmployeeRepository employeeRepository = new EmployeeRepositoryImpl(dbConnection);
-        EmployeeService employeeService = new EmployeeServiceImp(employeeRepository);
+        EmployeeService employeeService = new EmployeeServiceImpl(employeeRepository);
         EmployeeView employeeView = new EmployeeView(employeeService, scanner);
 
         LeaveService leaveService = new LeaveServiceImpl(new LeaveRepositoryImpl(dbConnection), employeeRepository);

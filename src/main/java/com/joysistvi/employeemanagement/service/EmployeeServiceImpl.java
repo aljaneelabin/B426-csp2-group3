@@ -6,11 +6,13 @@ import com.joysistvi.employeemanagement.repository.EmployeeRepository;
 import java.time.LocalDate;
 import java.util.List;
 
-public class EmployeeServiceImp implements EmployeeService {
+public class EmployeeServiceImpl implements EmployeeService {
+
     private final EmployeeRepository repository;
 
-    public EmployeeServiceImp(EmployeeRepository repository) {
+    public EmployeeServiceImpl(EmployeeRepository repository) {
         this.repository = repository;
+
     }
 
     @Override
