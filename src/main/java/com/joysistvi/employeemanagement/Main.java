@@ -113,7 +113,7 @@ public class Main {
 
 
 
-    // Admin: every module, including User Accounts
+
     private void adminDashboard(User currentUser) {
         while (true) {
             clearScreen();
@@ -143,7 +143,7 @@ public class Main {
         }
     }
 
-    // HR Staff: same as Admin, but no User Accounts
+
     private void hrDashboard(User currentUser) {
         while (true) {
             clearScreen();
@@ -181,7 +181,7 @@ public class Main {
         }
     }
 
-    // Employee: can only see and file their own records
+
     private void employeeDashboard(User currentUser) {
         int employeeId = currentUser.getEmployeeId();
 
@@ -220,10 +220,6 @@ public class Main {
             pause();
         }
     }
-
-    // ------------------------------------------------------------------
-    // Employee self-service (uses only the logged-in employee's own ID)
-    // ------------------------------------------------------------------
 
     private void showMyProfile(int employeeId) {
         Employee employee = employeeRepository.findEmployeeById(employeeId);
@@ -324,11 +320,6 @@ public class Main {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Helpers
-    // ------------------------------------------------------------------
-
-    // Shows e.g. "  (4 pending)" next to Leave Requests; stays empty if the count can't be read.
     private String pendingLeaveLabel() {
         try {
             int pending = leaveService.getPendingLeaves().size();
