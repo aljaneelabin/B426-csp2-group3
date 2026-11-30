@@ -13,9 +13,14 @@ public class AttendanceServiceImpl implements AttendanceService {
     private static final int LATE_THRESHOLD = 900; // e.g., 0900 (9:00 AM) if using HHmm int format
 
     private final AttendanceRepository attendanceRepository;
+    private final EmployeeService employeeService;
 
-    public AttendanceServiceImpl(AttendanceRepository attendanceRepository) {
+    public AttendanceServiceImpl(
+            AttendanceRepository attendanceRepository,
+            EmployeeService employeeService) {
+
         this.attendanceRepository = attendanceRepository;
+        this.employeeService = employeeService;
     }
 
     private boolean isValidDateAndTime(int attendanceDate, int time) {
@@ -38,9 +43,12 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     @Override
     public String recordTimeIn(int employeeId, int attendanceDate, int timeIn) {
-        if (employeeId <= 0) {
-            return "Invalid employee ID.";
+        try {
+            employeeService.getEmployeeById(employeeId);
+        } catch (IllegalArgumentException e) {
+            return "Employee ID " + employeeId + " was not found.";
         }
+
         if (!isValidDateAndTime(attendanceDate, timeIn)) {
             return "Invalid attendance date or time.";
         }
@@ -62,8 +70,10 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     @Override
     public String recordTimeOut(int employeeId, int attendanceDate, int timeOut) {
-        if (employeeId <= 0) {
-            return "Invalid employee ID.";
+        try {
+            employeeService.getEmployeeById(employeeId);
+        } catch (IllegalArgumentException e) {
+            return "Employee ID " + employeeId + " was not found.";
         }
         if (!isValidDateAndTime(attendanceDate, timeOut)) {
             return "Invalid attendance date or time.";

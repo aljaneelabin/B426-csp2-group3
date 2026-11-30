@@ -62,12 +62,12 @@ public class Main {
         UserView userView = new UserView(userService, scanner);
 
 
-        AttendanceService attendanceService = new AttendanceServiceImpl(new AttendanceRepositoryImpl(dbConnection));
-        AttendanceView attendanceView = new AttendanceView(attendanceService, scanner);
-
         EmployeeRepository employeeRepository = new EmployeeRepositoryImpl(dbConnection);
         EmployeeService employeeService = new EmployeeServiceImpl(employeeRepository);
         EmployeeView employeeView = new EmployeeView(employeeService, scanner);
+
+        AttendanceService attendanceService = new AttendanceServiceImpl(new AttendanceRepositoryImpl(dbConnection), employeeService);
+        AttendanceView attendanceView = new AttendanceView(attendanceService, scanner);
 
         LeaveService leaveService = new LeaveServiceImpl(new LeaveRepositoryImpl(dbConnection), employeeRepository);
         LeaveView leaveView = new LeaveView(leaveService, scanner);
@@ -96,7 +96,7 @@ public class Main {
 
                 if ("Admin".equalsIgnoreCase(currentUser.getRole())) {
                     adminDashboard(currentUser);
-                } else if ("HR".equalsIgnoreCase(currentUser.getRole())) {
+                } else if ("HR Staff".equalsIgnoreCase(currentUser.getRole())) {
                     hrDashboard(currentUser);
                 } else {
                     employeeDashboard(currentUser);
@@ -114,7 +114,7 @@ public class Main {
     private void adminDashboard(User currentUser) {
         while (true) {
             clearScreen();
-            System.out.println("\n=== ADMIN DASHBOARD ===");
+            ConsoleUtil.printHeader("Admin Dashboard");
             System.out.println("Logged in as: " + currentUser.getUsername() + "   Role: " + currentUser.getRole());
             System.out.println("1. User Accounts");
             System.out.println("0. Logout");
@@ -143,7 +143,7 @@ public class Main {
     private void hrDashboard(User currentUser) {
         while (true) {
             clearScreen();
-            System.out.println("\n=== HR STAFF DASHBOARD ===");
+            ConsoleUtil.printHeader("HR Staff Dashboard");
             System.out.println("Logged in as: " + currentUser.getUsername() + "   Role: " + currentUser.getRole());
             System.out.println("1. Employees");
             System.out.println("2. Departments");
@@ -182,7 +182,7 @@ public class Main {
 
         while (true) {
             clearScreen();
-            System.out.println("\n=== EMPLOYEE DASHBOARD ===");
+            ConsoleUtil.printHeader("Employee Dashboard");
             System.out.println("Logged in as: " + currentUser.getUsername() + "   Role: " + currentUser.getRole());
             System.out.println("1. My Profile");
             System.out.println("2. My Attendance");
@@ -273,9 +273,17 @@ public class Main {
     private User showAuthMenuAndAuthenticate() {
         while (true) {
             clearScreen();
-            System.out.println("\n=== EMPLOYEE MANAGEMENT SYSTEM ===");
-            System.out.println("1. Login");
-            System.out.println("0. Exit");
+            System.out.println();
+            System.out.println("************************************************************");
+            System.out.println("*                                                          *");
+            System.out.println("*               EMPLOYEE MANAGEMENT SYSTEM                 *");
+            System.out.println("*                                                          *");
+            System.out.println("*                  Welcome to the System                   *");
+            System.out.println("*                                                          *");
+            System.out.println("************************************************************");
+            System.out.println();
+            System.out.println("[1] Login");
+            System.out.println("[0] Exit");
 
             int choice = promptForInt("Choose an option: ");
             switch (choice) {
@@ -302,7 +310,9 @@ public class Main {
     }
 
     private User promptLogin() {
-        System.out.println("\n=== LOGIN ===");
+        System.out.println("************************************************************");
+        System.out.println("*                        LOGIN                             *");
+        System.out.println("************************************************************");
         String username = ConsoleUtil.promptForString(scanner, "Enter username: ");
         String password = ConsoleUtil.promptForString(scanner, "Enter password: ");
 

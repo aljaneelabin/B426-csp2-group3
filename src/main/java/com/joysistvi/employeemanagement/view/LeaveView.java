@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Scanner;
+import com.joysistvi.employeemanagement.view.ConsoleUtil;
 
 public class LeaveView {
     private final LeaveService leaveService;
@@ -19,7 +20,7 @@ public class LeaveView {
 
     public void showMenu() {
         while (true) {
-            System.out.println("\n=== LEAVE MENU ===");
+            ConsoleUtil.printHeader("LEAVE MENU");
             System.out.println("1. File Leave Request");
             System.out.println("2. View All Leave Requests");
             System.out.println("3. View Leave Requests by Employee ID");
@@ -217,14 +218,26 @@ public class LeaveView {
     }
 
     private void printLeaves(List<Leave> leaves) {
+        ConsoleUtil.printHeader("Leave Records");
+
         if (leaves.isEmpty()) {
             System.out.println("No leave records found.");
             return;
         }
-        System.out.printf("%n%-3s | %-5s | %-18s | %-9s | %-10s | %-10s | %-4s | %-8s | %s%n",
-                "ID", "EmpID", "Employee", "Type", "Start", "End", "Days", "Status", "Reason");
+
+        ConsoleUtil.printDivider();
+
+        System.out.printf(
+                "%-4s | %-6s | %-18s | %-10s | %-10s | %-10s | %-5s | %-10s | %s%n",
+                "ID", "EmpID", "Employee", "Type",
+                "Start", "End", "Days", "Status", "Reason"
+        );
+
+        ConsoleUtil.printDivider();
+
         for (Leave l : leaves) {
-            System.out.printf("%-3d | %-5d | %-18s | %-9s | %-10s | %-10s | %-4d | %-8s | %s%n",
+            System.out.printf(
+                    "%-4d | %-6d | %-18s | %-10s | %-10s | %-10s | %-5d | %-10s | %s%n",
                     l.getId(),
                     l.getEmployeeId(),
                     l.getEmployeeName(),
@@ -233,8 +246,11 @@ public class LeaveView {
                     l.getEndDate(),
                     l.getDays(),
                     l.getStatus(),
-                    l.getReason());
+                    l.getReason()
+            );
         }
+
+        ConsoleUtil.printDivider();
     }
 
 }

@@ -16,7 +16,7 @@ public class AttendanceView {
 
     public void showMenu() {
         while (true) {
-            System.out.println("\n=== ATTENDANCE MENU ===");
+            ConsoleUtil.printHeader("ATTENDANCE MENU");
             System.out.println("1. Record Time-In");
             System.out.println("2. Record Time-Out");
             System.out.println("3. View All Attendance");

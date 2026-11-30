@@ -71,4 +71,15 @@ public final class ConsoleUtil {
         }
         return clean.substring(0, maxLength - 3) + "...";
     }
+
+    public static void printHeader(String title) {
+        System.out.println();
+        System.out.println("============================================================");
+        System.out.printf("                 %s%n", title.toUpperCase());
+        System.out.println("============================================================");
+    }
+
+    public static void printDivider() {
+        System.out.println("------------------------------------------------------------");
+    }
 }
