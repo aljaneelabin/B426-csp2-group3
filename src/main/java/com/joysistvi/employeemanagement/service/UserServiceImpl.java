@@ -3,6 +3,7 @@ package com.joysistvi.employeemanagement.service;
 import com.joysistvi.employeemanagement.config.DbConnection;
 import com.joysistvi.employeemanagement.model.User;
 import com.joysistvi.employeemanagement.repository.UserRepository;
+import org.mindrot.jbcrypt.BCrypt;
 
 import java.sql.SQLException;
 import java.util.Arrays;
@@ -26,7 +27,7 @@ public class UserServiceImpl implements UserService {
         }
         try {
             User user = repository.findByUsername(username.trim());
-            if (user == null || !user.getPassword().equals(password)) {
+            if (user == null || !BCrypt.checkpw(password, user.getPassword())) {
                 throw new IllegalArgumentException("Invalid username or password.");
             }
             if (user.isArchived()) {
@@ -56,6 +57,7 @@ public class UserServiceImpl implements UserService {
             if (repository.existsByUsername(cleanUsername)) {
                 throw new IllegalArgumentException("Username '" + cleanUsername + "' is already taken.");
             }
+            String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
             repository.save(new User(0, cleanUsername, password, normalizedRole, employeeId, false));
         } catch (SQLException e) {
             throw new RuntimeException(DbConnection.friendlyMessage(e), e);
@@ -141,7 +143,8 @@ public class UserServiceImpl implements UserService {
             if (existing.isArchived()) {
                 throw new IllegalStateException("Cannot reset password of an archived user. Restore the account first.");
             }
-            repository.updatePassword(userId, newPassword);
+            String hashedPassword = BCrypt.hashpw(newPassword, BCrypt.gensalt());
+            repository.updatePassword(userId, hashedPassword);
         } catch (SQLException e) {
             throw new RuntimeException(DbConnection.friendlyMessage(e), e);
         }

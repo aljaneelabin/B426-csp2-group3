@@ -96,7 +96,7 @@ public class Main {
 
                 if ("Admin".equalsIgnoreCase(currentUser.getRole())) {
                     adminDashboard(currentUser);
-                } else if ("HR".equalsIgnoreCase(currentUser.getRole())) {
+                } else if ("HR Staff1".equalsIgnoreCase(currentUser.getRole())) {
                     hrDashboard(currentUser);
                 } else {
                     employeeDashboard(currentUser);
@@ -110,9 +110,6 @@ public class Main {
             System.out.println("\n\nInput closed. Exiting Employee Management System. Goodbye!");
         }
     }
-
-
-
 
     private void adminDashboard(User currentUser) {
         while (true) {
@@ -142,7 +139,6 @@ public class Main {
             }
         }
     }
-
 
     private void hrDashboard(User currentUser) {
         while (true) {
@@ -180,7 +176,6 @@ public class Main {
             }
         }
     }
-
 
     private void employeeDashboard(User currentUser) {
         int employeeId = currentUser.getEmployeeId();
@@ -274,7 +269,6 @@ public class Main {
                     l.getDays(), l.getStatus());
         }
     }
-
 
     private User showAuthMenuAndAuthenticate() {
         while (true) {
