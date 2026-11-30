@@ -58,7 +58,7 @@ public class UserServiceImpl implements UserService {
                 throw new IllegalArgumentException("Username '" + cleanUsername + "' is already taken.");
             }
             String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
-            repository.save(new User(0, cleanUsername, password, normalizedRole, employeeId, false));
+            repository.save(new User(0, cleanUsername, hashedPassword, normalizedRole, employeeId, false));
         } catch (SQLException e) {
             throw new RuntimeException(DbConnection.friendlyMessage(e), e);
         }
