@@ -20,6 +20,15 @@ public class EmployeeView {
         String error(String input);
     }
 
+    // Thrown when the user types 'cancel' at a prompt, so we can leave the whole form at once.
+    private static class CancelledException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        CancelledException() {
+            super(null, null, false, false);
+        }
+    }
+
     private final EmployeeService service;
     private final Scanner scanner;
 
@@ -96,9 +105,16 @@ public class EmployeeView {
     private void addEmployee() {
         ConsoleUtil.clearScreen();
         banner("ADD EMPLOYEE", null);
+        System.out.println("  (Type 'cancel' at any prompt to return to the menu)");
         System.out.println("  Press Enter to skip optional fields.\n");
 
-        Employee employee = readEmployee(null);
+        Employee employee;
+        try {
+            employee = readEmployee(null);
+        } catch (CancelledException e) {
+            System.out.println("\n  Action cancelled. Nothing was saved.");
+            return;
+        }
 
         if (confirm("\n  Save this employee? [Y/N]: ")) {
             service.addEmployee(employee);
@@ -125,9 +141,16 @@ public class EmployeeView {
 
         ConsoleUtil.clearScreen();
         banner("EDIT EMPLOYEE", "Employee ID " + current.getId());
+        System.out.println("  (Type 'cancel' at any prompt to return to the menu)");
         System.out.println("  Press Enter to keep the value in [brackets].\n");
 
-        Employee updated = readEmployee(current);
+        Employee updated;
+        try {
+            updated = readEmployee(current);
+        } catch (CancelledException e) {
+            System.out.println("\n  Action cancelled. Nothing was changed.");
+            return;
+        }
 
         if (confirm("\n  Save changes? [Y/N]: ")) {
             service.updateEmployee(updated);
@@ -230,6 +253,10 @@ public class EmployeeView {
                     ? String.format("  %-16s: ", label)
                     : String.format("  %-16s[%s]: ", label, current);
             String input = ask(prompt);
+
+            if (input.equalsIgnoreCase("cancel")) {
+                throw new CancelledException();
+            }
 
             if (input.isEmpty()) {
                 if (current != null) {
@@ -372,7 +399,7 @@ public class EmployeeView {
             if (answer.equalsIgnoreCase("y")) {
                 return true;
             }
-            if (answer.equalsIgnoreCase("n")) {
+            if (answer.equalsIgnoreCase("n") || answer.equalsIgnoreCase("cancel")) {
                 return false;
             }
             System.out.println("  Please enter Y or N.");

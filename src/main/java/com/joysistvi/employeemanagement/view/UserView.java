@@ -23,6 +23,7 @@ public class UserView {
 
     public void showMenu() {
         while (true) {
+            ConsoleUtil.clearScreen();
             System.out.println("\n================ USER & ROLE MANAGEMENT ================");
             System.out.println("1. List Active User Accounts");
             System.out.println("2. Create User Account");
@@ -62,6 +63,8 @@ public class UserView {
             } catch (Exception e) {
                 System.out.println("Error: " + e.getMessage());
             }
+
+            ConsoleUtil.pause(scanner);
         }
     }
 
@@ -296,5 +299,5 @@ public class UserView {
             }
         }
     }
-    
+
 }

@@ -20,6 +20,7 @@ public class LeaveView {
 
     public void showMenu() {
         while (true) {
+            ConsoleUtil.clearScreen();
             ConsoleUtil.printHeader("LEAVE MENU");
             System.out.println("1. File Leave Request");
             System.out.println("2. View All Leave Requests");
@@ -51,31 +52,67 @@ public class LeaveView {
                 }
                 default -> System.out.println("Invalid choice.");
             }
+
+            ConsoleUtil.pause(scanner);
         }
     }
 
     private void handleFileLeave() {
+        System.out.println("(Type 'cancel' at any prompt to return to the menu)");
+
         try {
-            System.out.print("Enter Employee ID: ");
-            int empId = Integer.parseInt(scanner.nextLine().trim());
-
-            System.out.print("Leave Type (e.g., Sick, Vacation, Emergency): ");
-            String type = scanner.nextLine().trim();
-
-            System.out.print("Start Date (YYYY-MM-DD): ");
-            LocalDate start = LocalDate.parse(scanner.nextLine().trim());
-
-            System.out.print("End Date (YYYY-MM-DD): ");
-            LocalDate end = LocalDate.parse(scanner.nextLine().trim());
-
-            System.out.print("Reason: ");
-            String reason = scanner.nextLine().trim();
+            int empId = readInt("Enter Employee ID: ", "Invalid Employee ID.");
+            String type = readText("Leave Type (e.g., Sick, Vacation, Emergency): ");
+            LocalDate start = readDate("Start Date (YYYY-MM-DD): ");
+            LocalDate end = readDate("End Date (YYYY-MM-DD): ");
+            String reason = readText("Reason: ");
 
             System.out.println(leaveService.fileLeave(empId, type, start, end, reason));
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid Employee ID.");
-        } catch (DateTimeParseException e) {
-            System.out.println("Invalid date format. Use YYYY-MM-DD.");
+        } catch (CancelledException e) {
+            System.out.println("Action cancelled.");
+        }
+    }
+
+    // Thrown when the user types 'cancel' at a prompt, so we can leave the whole form at once.
+    private static class CancelledException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        CancelledException() {
+            super(null, null, false, false);
+        }
+    }
+
+    // Asks one question. Typing 'cancel' (any capitals) stops the whole form.
+    private String readText(String prompt) {
+        System.out.print(prompt);
+        String text = scanner.nextLine().trim();
+        if (text.equalsIgnoreCase("cancel")) {
+            throw new CancelledException();
+        }
+        return text;
+    }
+
+    // Keeps asking until the user types a whole number (or 'cancel').
+    private int readInt(String prompt, String errorMessage) {
+        while (true) {
+            String text = readText(prompt);
+            try {
+                return Integer.parseInt(text);
+            } catch (NumberFormatException e) {
+                System.out.println(errorMessage);
+            }
+        }
+    }
+
+    // Keeps asking until the user types a valid YYYY-MM-DD date (or 'cancel').
+    private LocalDate readDate(String prompt) {
+        while (true) {
+            String text = readText(prompt);
+            try {
+                return LocalDate.parse(text);
+            } catch (DateTimeParseException e) {
+                System.out.println("Invalid date format. Use YYYY-MM-DD.");
+            }
         }
     }
 

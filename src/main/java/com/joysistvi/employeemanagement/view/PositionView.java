@@ -23,6 +23,7 @@ public class PositionView {
 
     public void showMenu() {
         while (true) {
+            ConsoleUtil.clearScreen();
             System.out.println("\n================= POSITION MANAGEMENT =================");
             System.out.println("1. List All Positions");
             System.out.println("2. Add Position");
@@ -54,6 +55,8 @@ public class PositionView {
             } catch (Exception e) {
                 System.out.println("Error: " + e.getMessage());
             }
+
+            ConsoleUtil.pause(scanner);
         }
     }
 

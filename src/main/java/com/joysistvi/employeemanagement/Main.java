@@ -1,7 +1,6 @@
 package com.joysistvi.employeemanagement;
 
 import com.joysistvi.employeemanagement.config.DbConnection;
-import com.joysistvi.employeemanagement.model.Attendance;
 import com.joysistvi.employeemanagement.model.Employee;
 import com.joysistvi.employeemanagement.model.Leave;
 import com.joysistvi.employeemanagement.model.User;
@@ -27,11 +26,10 @@ public class Main {
     private final EmployeeView employeeView;
     private final EmployeeRepository employeeRepository;
     private final LeaveService leaveService;
-    private final AttendanceService attendanceService;
 
     public Main(Scanner scanner, UserService userService, DepartmentView departmentView, PositionView positionView,
                 AttendanceView attendanceView, LeaveView leaveView, UserView userView, EmployeeView employeeView,
-                EmployeeRepository employeeRepository, LeaveService leaveService, AttendanceService attendanceService) {
+                EmployeeRepository employeeRepository, LeaveService leaveService) {
         this.scanner = scanner;
         this.userService = userService;
         this.departmentView = departmentView;
@@ -42,7 +40,6 @@ public class Main {
         this.employeeView = employeeView;
         this.employeeRepository = employeeRepository;
         this.leaveService = leaveService;
-        this.attendanceService = attendanceService;
     }
 
     public static void main(String[] args) {
@@ -73,7 +70,7 @@ public class Main {
         LeaveView leaveView = new LeaveView(leaveService, scanner);
 
         Main app = new Main(scanner, userService, departmentView, positionView, attendanceView, leaveView,
-                userView, employeeView, employeeRepository, leaveService, attendanceService);
+                userView, employeeView, employeeRepository, leaveService);
         app.run();
 
         scanner.close();
@@ -184,10 +181,16 @@ public class Main {
             clearScreen();
             ConsoleUtil.printHeader("Employee Dashboard");
             System.out.println("Logged in as: " + currentUser.getUsername() + "   Role: " + currentUser.getRole());
+            if (employeeId > 0) {
+                attendanceView.showTodayStatus(employeeId);
+            }
+            System.out.println();
             System.out.println("1. My Profile");
-            System.out.println("2. My Attendance");
-            System.out.println("3. Request Leave");
-            System.out.println("4. My Leave Requests");
+            System.out.println("2. Time In");
+            System.out.println("3. Time Out");
+            System.out.println("4. My Attendance History");
+            System.out.println("5. Request Leave");
+            System.out.println("6. My Leave Requests");
             System.out.println("0. Logout");
 
             int choice = promptForInt("Choice: ");
@@ -195,16 +198,18 @@ public class Main {
                 if (choice == 0) {
                     return;
                 }
-                if (choice < 0 || choice > 4) {
+                if (choice < 0 || choice > 6) {
                     System.out.println("Invalid choice. Please try again.");
                 } else if (employeeId <= 0) {
                     System.out.println("\nThis account is not linked to an employee record. Ask an Admin to link it.");
                 } else {
                     switch (choice) {
                         case 1 -> showMyProfile(employeeId);
-                        case 2 -> showMyAttendance(employeeId);
-                        case 3 -> requestLeave(employeeId);
-                        case 4 -> showMyLeaves(employeeId);
+                        case 2 -> attendanceView.timeIn(employeeId);
+                        case 3 -> attendanceView.timeOut(employeeId);
+                        case 4 -> attendanceView.showMyHistory(employeeId);
+                        case 5 -> requestLeave(employeeId);
+                        case 6 -> showMyLeaves(employeeId);
                     }
                 }
             } catch (NoSuchElementException e) {
@@ -223,21 +228,6 @@ public class Main {
             return;
         }
         employeeView.showProfile(employee, "MY PROFILE");
-    }
-
-    private void showMyAttendance(int employeeId) {
-        List<Attendance> records = attendanceService.viewAttendanceByEmployee(employeeId);
-        System.out.println("\n----- My Attendance -----");
-        if (records.isEmpty()) {
-            System.out.println("No attendance records found.");
-            return;
-        }
-        System.out.printf("%-4s %-10s %-8s %-8s %-8s%n", "ID", "Date", "Time In", "Time Out", "Status");
-        for (Attendance a : records) {
-            String timeOut = a.getTimeOut() == 0 ? "--:--" : String.valueOf(a.getTimeOut());
-            System.out.printf("%-4d %-10d %-8d %-8s %-8s%n",
-                    a.getAttendanceId(), a.getAttendanceDate(), a.getTimeIn(), timeOut, a.getStatus());
-        }
     }
 
     private void requestLeave(int employeeId) {

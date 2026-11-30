@@ -2,19 +2,27 @@ package com.joysistvi.employeemanagement.repository;
 
 import com.joysistvi.employeemanagement.config.DbConnection;
 import com.joysistvi.employeemanagement.model.Attendance;
+
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.Date;
-import java.sql.Time;
-import java.sql.Statement;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Time;
+import java.sql.Types;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
 public class AttendanceRepositoryImpl implements AttendanceRepository {
+
+    private static final String SELECT_ATTENDANCE =
+            "SELECT a.attendance_id, a.employee_id, CONCAT(e.first_name, ' ', e.last_name) AS employee_name, " +
+                    "a.attendance_date, a.time_in, a.time_out, a.attendance_status, a.is_archived " +
+                    "FROM attendance a " +
+                    "JOIN employees e ON a.employee_id = e.employee_id ";
 
     private final DbConnection dbConnection;
 
@@ -23,247 +31,136 @@ public class AttendanceRepositoryImpl implements AttendanceRepository {
     }
 
     @Override
-    public boolean saveTimeIn(Attendance attendance) {
+    public boolean save(Attendance attendance) throws SQLException {
         String sql = "INSERT INTO attendance "
                 + "(employee_id, attendance_date, time_in, time_out, attendance_status, is_archived) "
-                + "VALUES (?, ?, ?, NULL, ?, 0)";
+                + "VALUES (?, ?, ?, ?, ?, 0)";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            int dateValue = attendance.getAttendanceDate();
-
-            LocalDate localDate = LocalDate.of(
-                    dateValue / 10000,
-                    (dateValue / 100) % 100,
-                    dateValue % 100
-            );
-
-            int timeValue = attendance.getTimeIn();
-
-            LocalTime localTime = LocalTime.of(
-                    timeValue / 100,
-                    timeValue % 100
-            );
-
             pstmt.setInt(1, attendance.getEmployeeId());
-            pstmt.setDate(2, Date.valueOf(localDate));
-            pstmt.setTime(3, Time.valueOf(localTime));
-            pstmt.setString(4, attendance.getStatus());
+            pstmt.setDate(2, Date.valueOf(attendance.getAttendanceDate()));
+            setTimeOrNull(pstmt, 3, attendance.getTimeIn());
+            setTimeOrNull(pstmt, 4, attendance.getTimeOut());
+            pstmt.setString(5, attendance.getStatus());
 
-            int rowsAffected = pstmt.executeUpdate();
-
-            if (rowsAffected > 0) {
-                try (ResultSet keys = pstmt.getGeneratedKeys()) {
-                    if (keys.next()) {
-                        attendance.setAttendanceId(keys.getInt(1));
-                    }
-                }
-                return true;
+            if (pstmt.executeUpdate() == 0) {
+                return false;
             }
-
-        } catch (SQLException | RuntimeException e) {
-            System.out.println("Error saving attendance: " + e.getMessage());
+            try (ResultSet keys = pstmt.getGeneratedKeys()) {
+                if (keys.next()) {
+                    attendance.setAttendanceId(keys.getInt(1));
+                }
+            }
+            return true;
         }
-
-        return false;
     }
 
     @Override
-    public boolean updateTimeOut(int employeeId, int attendanceDate, int timeOut) {
-
-        String sql = "UPDATE attendance "
-                + "SET time_out = ? "
-                + "WHERE employee_id = ? "
-                + "AND attendance_date = ? "
-                + "AND time_out IS NULL "
-                + "AND is_archived = 0";
+    public boolean updateTimeIn(int attendanceId, LocalTime timeIn, String status) throws SQLException {
+        String sql = "UPDATE attendance SET time_in = ?, time_out = NULL, attendance_status = ? "
+                + "WHERE attendance_id = ? AND time_in IS NULL AND is_archived = 0";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            int timeValue = timeOut;
-
-            LocalTime localTime = LocalTime.of(
-                    timeValue / 100,
-                    timeValue % 100
-            );
-
-            int dateValue = attendanceDate;
-
-            LocalDate localDate = LocalDate.of(
-                    dateValue / 10000,
-                    (dateValue / 100) % 100,
-                    dateValue % 100
-            );
-
-            pstmt.setTime(1, Time.valueOf(localTime));
-            pstmt.setInt(2, employeeId);
-            pstmt.setDate(3, Date.valueOf(localDate));
-
+            pstmt.setTime(1, Time.valueOf(timeIn));
+            pstmt.setString(2, status);
+            pstmt.setInt(3, attendanceId);
             return pstmt.executeUpdate() > 0;
-
-        } catch (SQLException | RuntimeException e) {
-            System.out.println("Error updating attendance time-out: " + e.getMessage());
         }
-
-        return false;
     }
 
     @Override
-    public Attendance findByEmployeeAndDate(int employeeId, int attendanceDate) {
-
-        String sql = "SELECT * FROM attendance "
-                + "WHERE employee_id = ? "
-                + "AND attendance_date = ? "
-                + "AND is_archived = 0";
+    public boolean updateTimeOut(int attendanceId, LocalTime timeOut) throws SQLException {
+        String sql = "UPDATE attendance SET time_out = ? "
+                + "WHERE attendance_id = ? AND time_in IS NOT NULL AND time_out IS NULL AND is_archived = 0";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            int dateValue = attendanceDate;
+            pstmt.setTime(1, Time.valueOf(timeOut));
+            pstmt.setInt(2, attendanceId);
+            return pstmt.executeUpdate() > 0;
+        }
+    }
 
-            LocalDate localDate = LocalDate.of(
-                    dateValue / 10000,
-                    (dateValue / 100) % 100,
-                    dateValue % 100
-            );
+    @Override
+    public Attendance findByEmployeeAndDate(int employeeId, LocalDate attendanceDate) throws SQLException {
+        String sql = SELECT_ATTENDANCE + "WHERE a.employee_id = ? AND a.attendance_date = ?";
+
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, employeeId);
-            pstmt.setDate(2, Date.valueOf(localDate));
+            pstmt.setDate(2, Date.valueOf(attendanceDate));
 
             try (ResultSet rs = pstmt.executeQuery()) {
-
-                if (rs.next()) {
-
-                    Attendance attendance = new Attendance(
-                            rs.getInt("attendance_id"),
-                            rs.getInt("employee_id"),
-                            attendanceDate,
-                            rs.getTime("time_in") == null ? 0 :
-                                    rs.getTime("time_in").toLocalTime().getHour() * 100
-                                            + rs.getTime("time_in").toLocalTime().getMinute(),
-                            rs.getTime("time_out") == null ? 0 :
-                                    rs.getTime("time_out").toLocalTime().getHour() * 100
-                                            + rs.getTime("time_out").toLocalTime().getMinute(),
-                            rs.getString("attendance_status")
-                    );
-
-                    return attendance;
-                }
-
+                return rs.next() ? mapRow(rs) : null;
             }
-
-        } catch (SQLException | RuntimeException e) {
-            System.out.println("Error finding attendance: " + e.getMessage());
         }
-
-        return null;
     }
 
     @Override
-    public List<Attendance> findAll() {
+    public List<Attendance> findAll() throws SQLException {
+        String sql = SELECT_ATTENDANCE
+                + "WHERE a.is_archived = 0 ORDER BY a.attendance_date DESC, a.employee_id ASC";
 
         List<Attendance> result = new ArrayList<>();
-
-        String sql = "SELECT * FROM attendance WHERE is_archived = 0";
-
         try (Connection conn = dbConnection.connect();
              PreparedStatement pstmt = conn.prepareStatement(sql);
              ResultSet rs = pstmt.executeQuery()) {
 
             while (rs.next()) {
-
-                java.sql.Date sqlDate = rs.getDate("attendance_date");
-                LocalDate localDate = sqlDate.toLocalDate();
-
-                int attendanceDate = localDate.getYear() * 10000
-                        + localDate.getMonthValue() * 100
-                        + localDate.getDayOfMonth();
-
-                Time timeIn = rs.getTime("time_in");
-                Time timeOut = rs.getTime("time_out");
-
-                int timeInValue = timeIn == null ? 0 :
-                        timeIn.toLocalTime().getHour() * 100
-                                + timeIn.toLocalTime().getMinute();
-
-                int timeOutValue = timeOut == null ? 0 :
-                        timeOut.toLocalTime().getHour() * 100
-                                + timeOut.toLocalTime().getMinute();
-
-                Attendance attendance = new Attendance(
-                        rs.getInt("attendance_id"),
-                        rs.getInt("employee_id"),
-                        attendanceDate,
-                        timeInValue,
-                        timeOutValue,
-                        rs.getString("attendance_status")
-                );
-
-                result.add(attendance);
+                result.add(mapRow(rs));
             }
-
-        } catch (SQLException e) {
-            System.out.println("Error retrieving attendance: " + e.getMessage());
         }
-
         return result;
     }
 
     @Override
-    public List<Attendance> findByEmployeeId(int employeeId) {
+    public List<Attendance> findByEmployeeId(int employeeId) throws SQLException {
+        String sql = SELECT_ATTENDANCE
+                + "WHERE a.employee_id = ? AND a.is_archived = 0 ORDER BY a.attendance_date DESC";
 
         List<Attendance> result = new ArrayList<>();
-
-        String sql = "SELECT * FROM attendance "
-                + "WHERE employee_id = ? "
-                + "AND is_archived = 0";
-
         try (Connection conn = dbConnection.connect();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, employeeId);
 
             try (ResultSet rs = pstmt.executeQuery()) {
-
                 while (rs.next()) {
-
-                    java.sql.Date sqlDate = rs.getDate("attendance_date");
-                    LocalDate localDate = sqlDate.toLocalDate();
-
-                    int attendanceDate = localDate.getYear() * 10000
-                            + localDate.getMonthValue() * 100
-                            + localDate.getDayOfMonth();
-
-                    Time timeIn = rs.getTime("time_in");
-                    Time timeOut = rs.getTime("time_out");
-
-                    int timeInValue = timeIn == null ? 0 :
-                            timeIn.toLocalTime().getHour() * 100
-                                    + timeIn.toLocalTime().getMinute();
-
-                    int timeOutValue = timeOut == null ? 0 :
-                            timeOut.toLocalTime().getHour() * 100
-                                    + timeOut.toLocalTime().getMinute();
-
-                    Attendance attendance = new Attendance(
-                            rs.getInt("attendance_id"),
-                            rs.getInt("employee_id"),
-                            attendanceDate,
-                            timeInValue,
-                            timeOutValue,
-                            rs.getString("attendance_status")
-                    );
-
-                    result.add(attendance);
+                    result.add(mapRow(rs));
                 }
             }
-
-        } catch (SQLException e) {
-            System.out.println("Error retrieving employee attendance: " + e.getMessage());
         }
-
         return result;
+    }
+
+    private void setTimeOrNull(PreparedStatement pstmt, int index, LocalTime time) throws SQLException {
+        if (time == null) {
+            pstmt.setNull(index, Types.TIME);
+        } else {
+            pstmt.setTime(index, Time.valueOf(time));
+        }
+    }
+
+    private Attendance mapRow(ResultSet rs) throws SQLException {
+        Time timeIn = rs.getTime("time_in");
+        Time timeOut = rs.getTime("time_out");
+
+        Attendance attendance = new Attendance(
+                rs.getInt("attendance_id"),
+                rs.getInt("employee_id"),
+                rs.getDate("attendance_date").toLocalDate(),
+                timeIn == null ? null : timeIn.toLocalTime(),
+                timeOut == null ? null : timeOut.toLocalTime(),
+                rs.getString("attendance_status")
+        );
+        attendance.setEmployeeName(rs.getString("employee_name"));
+        attendance.setArchived(rs.getBoolean("is_archived"));
+        return attendance;
     }
 }

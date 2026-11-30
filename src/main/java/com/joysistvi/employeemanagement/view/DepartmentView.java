@@ -23,6 +23,7 @@ public class DepartmentView {
 
     public void showMenu() {
         while (true) {
+            ConsoleUtil.clearScreen();
             System.out.println("\n================ DEPARTMENT MANAGEMENT ================");
             System.out.println("1. List All Departments");
             System.out.println("2. Add Department");
@@ -54,6 +55,8 @@ public class DepartmentView {
             } catch (Exception e) {
                 System.out.println("Error: " + e.getMessage());
             }
+
+            ConsoleUtil.pause(scanner);
         }
     }
 
