@@ -1,0 +1,11 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="EmployeeManagementSystem:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/EmployeeManagementSystem_jar</output-path>
+    <root id="archive" name="EmployeeManagementSystem.jar">
+      <element id="module-output" name="EmployeeManagementSystem" />
+      <element id="extracted-dir" path="$MAVEN_REPOSITORY$/com/mysql/mysql-connector-j/9.7.0/mysql-connector-j-9.7.0.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$MAVEN_REPOSITORY$/com/google/protobuf/protobuf-java/4.31.1/protobuf-java-4.31.1.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$MAVEN_REPOSITORY$/org/mindrot/jbcrypt/0.4/jbcrypt-0.4.jar" path-in-jar="/" />
+    </root>
+  </artifact>
+</component>
