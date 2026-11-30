@@ -14,10 +14,7 @@ import java.util.List;
 
 public class AttendanceServiceImpl implements AttendanceService {
 
-    /**
-     * Anyone who times in AFTER this time is marked Late (08:00 on the dot is still Present).
-     * Change this one value if your shift starts at a different time, e.g. LocalTime.of(9, 0).
-     */
+
     public static final LocalTime WORK_START = LocalTime.of(8, 0);
 
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
@@ -70,7 +67,6 @@ public class AttendanceServiceImpl implements AttendanceService {
             } else if (existing.getTimeIn() != null) {
                 return "Time-in already recorded at " + format(existing.getTimeIn()) + " on " + attendanceDate + ".";
             } else if (!attendanceRepository.updateTimeIn(existing.getAttendanceId(), time, status)) {
-                // The date was marked Absent; the employee actually came in, so the row is updated.
                 return "Failed to record time-in.";
             }
             return "Time-in recorded at " + format(time) + " on " + attendanceDate + " (" + status + ").";
@@ -213,7 +209,6 @@ public class AttendanceServiceImpl implements AttendanceService {
         return null;
     }
 
-    /** A duplicate (employee, date) row is reported to the user; anything else is a real error. */
     private String handleSqlError(SQLException e) {
         if (e.getErrorCode() == 1062) {
             return "An attendance record already exists for that employee and date.";

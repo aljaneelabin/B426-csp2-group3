@@ -10,6 +10,7 @@ public class Attendance {
     public static final String LATE = "Late";
     public static final String ABSENT = "Absent";
 
+
     private int attendanceId;
     private int employeeId;
     private String employeeName;

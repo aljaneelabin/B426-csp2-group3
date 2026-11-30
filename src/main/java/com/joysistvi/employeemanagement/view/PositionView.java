@@ -226,6 +226,7 @@ public class PositionView {
 
 }
 
+
 /*
     public static void main(String[] args) {
         PositionService testService = new PositionServiceImpl(new PositionRepositoryImpl());

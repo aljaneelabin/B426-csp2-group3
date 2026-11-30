@@ -20,7 +20,7 @@ public class EmployeeView {
         String error(String input);
     }
 
-    // Thrown when the user types 'cancel' at a prompt, so we can leave the whole form at once.
+
     private static class CancelledException extends RuntimeException {
         private static final long serialVersionUID = 1L;
 

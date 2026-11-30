@@ -18,6 +18,7 @@ public class LeaveView {
         this.scanner = scanner;
     }
 
+
     public void showMenu() {
         while (true) {
             ConsoleUtil.clearScreen();
@@ -253,6 +254,7 @@ public class LeaveView {
         }
         return null;
     }
+
 
     private void printLeaves(List<Leave> leaves) {
         ConsoleUtil.printHeader("Leave Records");

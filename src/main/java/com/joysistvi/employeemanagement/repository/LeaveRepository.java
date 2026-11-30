@@ -17,4 +17,5 @@ public interface LeaveRepository {
     boolean deleteArchivedLeave(Leave leave);
     List<Leave> searchLeavesByEmployeeName(String name);
 
+
 }

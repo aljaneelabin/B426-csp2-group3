@@ -21,6 +21,7 @@ public class UserView {
         this(service, new Scanner(System.in));
     }
 
+
     public void showMenu() {
         while (true) {
             ConsoleUtil.clearScreen();

@@ -26,6 +26,7 @@ public class LeaveRepositoryImpl implements LeaveRepository {
     }
 
 
+
     @Override
     public List<Leave> findAllActiveLeaves() {
         List<Leave> leaves = new ArrayList<>();

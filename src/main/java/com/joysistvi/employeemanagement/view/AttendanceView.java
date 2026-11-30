@@ -14,7 +14,6 @@ import java.util.Scanner;
 
 public class AttendanceView {
 
-    /** Accepts 8:30 and 08:30. STRICT so values such as 24:00 or 08:75 are rejected. */
     private static final DateTimeFormatter TIME_INPUT =
             DateTimeFormatter.ofPattern("H:mm").withResolverStyle(ResolverStyle.STRICT);
     private static final DateTimeFormatter TIME_DISPLAY = DateTimeFormatter.ofPattern("HH:mm");
@@ -28,9 +27,6 @@ public class AttendanceView {
         this.scanner = scanner;
     }
 
-    // ------------------------------------------------------------------
-    // HR menu: works on any employee
-    // ------------------------------------------------------------------
 
     public void showMenu() {
         while (true) {
@@ -121,26 +117,20 @@ public class AttendanceView {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Employee self-service: called from the Employee Dashboard in Main
-    // ------------------------------------------------------------------
 
-    /** Time in right now (today's date, current time). */
+
     public void timeIn(int employeeId) {
         System.out.println("\n" + attendanceService.clockIn(employeeId));
     }
 
-    /** Time out right now (today's date, current time). */
     public void timeOut(int employeeId) {
         System.out.println("\n" + attendanceService.clockOut(employeeId));
     }
 
-    /** The logged-in employee's own records, newest first. */
     public void showMyHistory(int employeeId) {
         printAttendanceList(attendanceService.viewAttendanceByEmployee(employeeId), false);
     }
 
-    /** One line for the dashboard header: has the employee timed in / out today? */
     public void showTodayStatus(int employeeId) {
         String label = "Today (" + LocalDate.now() + "): ";
         try {
@@ -165,9 +155,6 @@ public class AttendanceView {
         return text + ", timed out at " + formatTime(today.getTimeOut()) + ".";
     }
 
-    // ------------------------------------------------------------------
-    // Input helpers: each returns null (after telling the user why) on bad input
-    // ------------------------------------------------------------------
 
     private Integer promptEmployeeId() {
         System.out.print("Enter Employee ID: ");
@@ -179,7 +166,6 @@ public class AttendanceView {
         }
     }
 
-    /** Pressing Enter without typing anything means today. */
     private LocalDate promptDate() {
         System.out.print("Attendance Date (YYYY-MM-DD, or press Enter for today): ");
         String text = scanner.nextLine().trim();
@@ -204,11 +190,7 @@ public class AttendanceView {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Output helpers
-    // ------------------------------------------------------------------
 
-    /** HR sees the record ID, employee ID and name; an employee looking at their own history does not need them. */
     private void printAttendanceList(List<Attendance> list, boolean showEmployee) {
         ConsoleUtil.printHeader("Attendance Records");
 
@@ -256,7 +238,6 @@ public class AttendanceView {
         return time.format(TIME_DISPLAY);
     }
 
-    /** A missing time (Absent row, or not timed out yet) shows as dashes instead of crashing or printing "null". */
     private String formatTimeOrDash(LocalTime time) {
         return time == null ? NO_TIME : formatTime(time);
     }

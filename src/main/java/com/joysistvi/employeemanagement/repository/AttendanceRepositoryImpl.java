@@ -162,5 +162,6 @@ public class AttendanceRepositoryImpl implements AttendanceRepository {
         attendance.setEmployeeName(rs.getString("employee_name"));
         attendance.setArchived(rs.getBoolean("is_archived"));
         return attendance;
+
     }
 }

@@ -216,6 +216,7 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
                 rs.getInt("leave_credits"),
                 rs.getBoolean("is_archived")
         );
+
         employee.setDepartmentName(rs.getString("department_name"));
         employee.setPositionName(rs.getString("position_name"));
         return employee;

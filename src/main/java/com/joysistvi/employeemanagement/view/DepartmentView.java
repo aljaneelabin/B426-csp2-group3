@@ -17,6 +17,7 @@ public class DepartmentView {
         this.scanner = scanner;
     }
 
+
     public DepartmentView(DepartmentService service) {
         this(service, new Scanner(System.in));
     }

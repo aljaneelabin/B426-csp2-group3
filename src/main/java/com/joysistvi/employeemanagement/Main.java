@@ -314,6 +314,7 @@ public class Main {
         }
     }
 
+
     private String pendingLeaveLabel() {
         try {
             int pending = leaveService.getPendingLeaves().size();
