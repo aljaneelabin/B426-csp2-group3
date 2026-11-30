@@ -14,6 +14,7 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
+import java.time.LocalTime;
 
 public class Main {
 
@@ -185,9 +186,11 @@ public class Main {
             ConsoleUtil.printHeader("Employee Dashboard");
             System.out.println("Logged in as: " + currentUser.getUsername() + "   Role: " + currentUser.getRole());
             System.out.println("1. My Profile");
-            System.out.println("2. My Attendance");
-            System.out.println("3. Request Leave");
-            System.out.println("4. My Leave Requests");
+            System.out.println("2. Time-In");
+            System.out.println("3. Time-Out");
+            System.out.println("4. My Attendance");
+            System.out.println("5. Request Leave");
+            System.out.println("6. My Leave Requests");
             System.out.println("0. Logout");
 
             int choice = promptForInt("Choice: ");
@@ -195,16 +198,18 @@ public class Main {
                 if (choice == 0) {
                     return;
                 }
-                if (choice < 0 || choice > 4) {
+                if (choice < 0 || choice > 6) {
                     System.out.println("Invalid choice. Please try again.");
                 } else if (employeeId <= 0) {
                     System.out.println("\nThis account is not linked to an employee record. Ask an Admin to link it.");
                 } else {
                     switch (choice) {
                         case 1 -> showMyProfile(employeeId);
-                        case 2 -> showMyAttendance(employeeId);
-                        case 3 -> requestLeave(employeeId);
-                        case 4 -> showMyLeaves(employeeId);
+                        case 2 -> employeeTimeIn(employeeId);
+                        case 3 -> employeeTimeOut(employeeId);
+                        case 4 -> showMyAttendance(employeeId);
+                        case 5 -> requestLeave(employeeId);
+                        case 6 -> showMyLeaves(employeeId);
                     }
                 }
             } catch (NoSuchElementException e) {
@@ -238,6 +243,28 @@ public class Main {
             System.out.printf("%-4d %-10d %-8d %-8s %-8s%n",
                     a.getAttendanceId(), a.getAttendanceDate(), a.getTimeIn(), timeOut, a.getStatus());
         }
+    }
+
+    private void employeeTimeIn(int employeeId) {
+        LocalDate today = LocalDate.now();
+        LocalTime currentTime = LocalTime.now();
+
+        int attendanceDate = Integer.parseInt(today.toString().replace("-", ""));
+        int timeIn = currentTime.getHour() * 100 + currentTime.getMinute();
+
+        System.out.println("\nRecording your Time-In...");
+        System.out.println(attendanceService.recordTimeIn(employeeId, attendanceDate, timeIn));
+    }
+
+    private void employeeTimeOut(int employeeId) {
+        LocalDate today = LocalDate.now();
+        LocalTime currentTime = LocalTime.now();
+
+        int attendanceDate = Integer.parseInt(today.toString().replace("-", ""));
+        int timeOut = currentTime.getHour() * 100 + currentTime.getMinute();
+
+        System.out.println("\nRecording your Time-Out...");
+        System.out.println(attendanceService.recordTimeOut(employeeId, attendanceDate, timeOut));
     }
 
     private void requestLeave(int employeeId) {
