@@ -264,32 +264,33 @@ public class LeaveView {
             return;
         }
 
-        ConsoleUtil.printDivider();
-
+        // Keep the entire table within approximately 115 terminal columns.
+        String separator = "-".repeat(115);
+        System.out.println(separator);
         System.out.printf(
-                "%-4s | %-6s | %-18s | %-10s | %-10s | %-10s | %-5s | %-10s | %s%n",
+                "%-5s | %-5s | %-15s | %-15s | %-10s | %-10s | %-4s | %-9s | %-18s%n",
                 "ID", "EmpID", "Employee", "Type",
                 "Start", "End", "Days", "Status", "Reason"
         );
+        System.out.println(separator);
 
-        ConsoleUtil.printDivider();
-
-        for (Leave l : leaves) {
+        for (Leave leave : leaves) {
             System.out.printf(
-                    "%-4d | %-6d | %-18s | %-10s | %-10s | %-10s | %-5d | %-10s | %s%n",
-                    l.getId(),
-                    l.getEmployeeId(),
-                    l.getEmployeeName(),
-                    l.getLeaveType(),
-                    l.getStartDate(),
-                    l.getEndDate(),
-                    l.getDays(),
-                    l.getStatus(),
-                    l.getReason()
+                    "%-5s | %-5s | %-15s | %-15s | %-10s | %-10s | %-4s | %-9s | %-18s%n",
+                    ConsoleUtil.truncate(String.valueOf(leave.getId()), 5),
+                    ConsoleUtil.truncate(String.valueOf(leave.getEmployeeId()), 5),
+                    ConsoleUtil.truncate(leave.getEmployeeName(), 15),
+                    ConsoleUtil.truncate(leave.getLeaveType(), 15),
+                    ConsoleUtil.truncate(String.valueOf(leave.getStartDate()), 10),
+                    ConsoleUtil.truncate(String.valueOf(leave.getEndDate()), 10),
+                    ConsoleUtil.truncate(String.valueOf(leave.getDays()), 4),
+                    ConsoleUtil.truncate(leave.getStatus(), 9),
+                    ConsoleUtil.truncate(leave.getReason(), 18)
             );
         }
 
-        ConsoleUtil.printDivider();
+        System.out.println(separator);
+        System.out.println("Note: '...' indicates that a value was shortened to fit the table.");
     }
 
 }
