@@ -62,7 +62,7 @@ public class Main {
         UserView userView = new UserView(userService, scanner);
 
 
-        AttendanceService attendanceService = new AttendanceServiceImpl(new AttendanceRepositoryImpl());
+        AttendanceService attendanceService = new AttendanceServiceImpl(new AttendanceRepositoryImpl(dbConnection));
         AttendanceView attendanceView = new AttendanceView(attendanceService, scanner);
 
         EmployeeRepository employeeRepository = new EmployeeRepositoryImpl(dbConnection);
@@ -96,7 +96,7 @@ public class Main {
 
                 if ("Admin".equalsIgnoreCase(currentUser.getRole())) {
                     adminDashboard(currentUser);
-                } else if ("HR Staff1".equalsIgnoreCase(currentUser.getRole())) {
+                } else if ("HR".equalsIgnoreCase(currentUser.getRole())) {
                     hrDashboard(currentUser);
                 } else {
                     employeeDashboard(currentUser);

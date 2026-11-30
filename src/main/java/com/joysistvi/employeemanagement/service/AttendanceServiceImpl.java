@@ -4,6 +4,9 @@ import com.joysistvi.employeemanagement.model.Attendance;
 import com.joysistvi.employeemanagement.repository.AttendanceRepository;
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.DateTimeException;
 
 public class AttendanceServiceImpl implements AttendanceService {
     private static final int NO_TIME_OUT = 0;
@@ -15,13 +18,31 @@ public class AttendanceServiceImpl implements AttendanceService {
         this.attendanceRepository = attendanceRepository;
     }
 
+    private boolean isValidDateAndTime(int attendanceDate, int time) {
+        try {
+            int year = attendanceDate / 10000;
+            int month = (attendanceDate / 100) % 100;
+            int day = attendanceDate % 100;
+
+            int hour = time / 100;
+            int minute = time % 100;
+
+            LocalDate.of(year, month, day);
+            LocalTime.of(hour, minute);
+
+            return true;
+        } catch (DateTimeException e) {
+            return false;
+        }
+    }
+
     @Override
     public String recordTimeIn(int employeeId, int attendanceDate, int timeIn) {
         if (employeeId <= 0) {
             return "Invalid employee ID.";
         }
-        if (attendanceDate <= 0) {
-            return "Invalid attendance date.";
+        if (!isValidDateAndTime(attendanceDate, timeIn)) {
+            return "Invalid attendance date or time.";
         }
 
         Optional<Attendance> existing = Optional.ofNullable(attendanceRepository.findByEmployeeAndDate(employeeId, attendanceDate));
@@ -30,9 +51,9 @@ public class AttendanceServiceImpl implements AttendanceService {
         }
 
         String status = timeIn > LATE_THRESHOLD ? "LATE" : "PRESENT";
-        int nextId = attendanceRepository.findAll().size() + 1;
 
-        Attendance record = new Attendance(nextId, employeeId, attendanceDate, timeIn, NO_TIME_OUT, status);
+        Attendance record = new Attendance(0, employeeId, attendanceDate, timeIn, NO_TIME_OUT, status);
+
         boolean saved = attendanceRepository.saveTimeIn(record);
         return saved
                 ? "Time-in recorded at " + timeIn + " (" + status + ")."
@@ -44,8 +65,8 @@ public class AttendanceServiceImpl implements AttendanceService {
         if (employeeId <= 0) {
             return "Invalid employee ID.";
         }
-        if (attendanceDate <= 0) {
-            return "Invalid attendance date.";
+        if (!isValidDateAndTime(attendanceDate, timeOut)) {
+            return "Invalid attendance date or time.";
         }
 
         Optional<Attendance> existingOpt = Optional.ofNullable(attendanceRepository.findByEmployeeAndDate(employeeId, attendanceDate));
@@ -56,6 +77,10 @@ public class AttendanceServiceImpl implements AttendanceService {
         Attendance record = existingOpt.get();
         if (record.getTimeOut() != NO_TIME_OUT) {
             return "Time-out already recorded at " + record.getTimeOut() + ".";
+        }
+
+        if (timeOut < record.getTimeIn()) {
+            return "Time-out cannot be earlier than time-in.";
         }
 
         record.setTimeOut(timeOut);
