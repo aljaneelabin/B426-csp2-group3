@@ -276,9 +276,9 @@ public class Main {
             System.out.println();
             System.out.println("************************************************************");
             System.out.println("*                                                          *");
-            System.out.println("*               EMPLOYEE MANAGEMENT SYSTEM                 *");
+            System.out.println("*                 EMPLOYEE MANAGEMENT SYSTEM               *");
             System.out.println("*                                                          *");
-            System.out.println("*                  Welcome to the System                   *");
+            System.out.println("*                         Welcome!                         *");
             System.out.println("*                                                          *");
             System.out.println("************************************************************");
             System.out.println();
